@@ -1784,8 +1784,27 @@ tbody tr.row-selected td{background:var(--blue-bg) !important;}
 
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbxubeMP_2_0FG6iedjLZAYu5QuY_6SKaT_ntXl46oqXv1oKY1JdK3PV-vsJeEURjsMm/exec';
-function apiCall(p){if(!API_URL)return Promise.resolve({success:false});return fetch(API_URL,{method:'POST',body:JSON.stringify(p)}).then(function(r){return r.json();});}
-function loadFromServer(){if(!API_URL)return;apiCall({action:'getConfig'}).then(function(res){if(!res.success)return;var c=res.config;if(c.pw_pastor)passwords.pastor=c.pw_pastor;if(c.pw_finance)passwords.finance=c.pw_finance;if(c.name_pastor)displayNames.pastor=c.name_pastor;if(c.name_finance)displayNames.finance=c.name_finance;if(c.annual_budget)annualBudget=Number(c.annual_budget)||0;}).catch(function(){});apiCall({action:'getDeposits',year:new Date().getFullYear().toString()}).then(function(res){if(res.success&&res.deposits)deposits=res.deposits;}).catch(function(){});apiCall({action:'getRequests',year:new Date().getFullYear().toString()}).then(function(res){if(res.success&&res.requests)reqs=res.requests;}).catch(function(){});}
+function apiCall(p){
+  if(!API_URL) return Promise.resolve({success:false});
+  return fetch(API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify(p)
+  }).then(function() {
+    return {success: true};
+  }).catch(function(e) {
+    console.warn('API 오류:', e);
+    return {success: false};
+  });
+}
+function apiCallGet(action, params) {
+  if(!API_URL) return Promise.resolve({success:false});
+  var url = API_URL + '?action=' + action;
+  if(params) Object.keys(params).forEach(function(k){ url += '&'+k+'='+params[k]; });
+  return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return {success:false}; });
+}
+function loadFromServer(){if(!API_URL)return;apiCallGet('getConfig').then(function(res){if(!res.success)return;var c=res.config;if(c.pw_pastor)passwords.pastor=c.pw_pastor;if(c.pw_finance)passwords.finance=c.pw_finance;if(c.name_pastor)displayNames.pastor=c.name_pastor;if(c.name_finance)displayNames.finance=c.name_finance;if(c.annual_budget)annualBudget=Number(c.annual_budget)||0;}).catch(function(){});apiCallGet('getDeposits',{year:new Date().getFullYear().toString()}).then(function(res){if(res.success&&res.deposits)deposits=res.deposits;}).catch(function(){});apiCallGet('getRequests',{year:new Date().getFullYear().toString()}).then(function(res){if(res.success&&res.requests)reqs=res.requests;}).catch(function(){});}
 function saveConfigToServer(k,v){if(!API_URL)return;apiCall({action:'saveConfig',key:k,value:v}).catch(function(){});}
 function syncRequestToServer(r){if(!API_URL||!r)return;apiCall({action:'updateRequest',id:r.id,year:r.date?r.date.split('-')[0]:new Date().getFullYear().toString(),status:r.status,chk:r.chk||'',chkDate:r.chkDate||'',tx:r.tx||''}).catch(function(){});}
 
@@ -1961,7 +1980,7 @@ function switchYear(year) {
 //  APPS SCRIPT API
 //  ★ 배포 후 아래 URL을 변경하세요
 // ════════════════════════════════════════════════
-var API_URL = 'https://script.google.com/macros/s/AKfycbxubeMP_2_0FG6iedjLZAYu5QuY_6SKaT_ntXl46oqXv1oKY1JdK3PV-vsJeEURjsMm/exec';  // 예: https://script.google.com/macros/s/xxxxx/exec
+var API_URL = '';  // 예: https://script.google.com/macros/s/xxxxx/exec
 
 function apiCall(payload) {
   if(!API_URL) return Promise.resolve({ success: false, error: 'API URL 미설정' });
